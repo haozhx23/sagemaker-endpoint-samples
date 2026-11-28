@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+prefix="SM_VLLM_"
+args=()
+model="${SM_VLLM_MODEL:-/opt/ml/model}"
+
+while IFS='=' read -r key value; do
+  if [[ "${key}" == "SM_VLLM_MODEL" ]]; then
+    continue
+  fi
+  argument_name="${key#${prefix}}"
+  argument_name="$(printf '%s' "${argument_name}" | tr '[:upper:]' '[:lower:]' | tr '_' '-')"
+  args+=("--${argument_name}")
+  if [[ -n "${value}" ]]; then
+    args+=("${value}")
+  fi
+done < <(env | LC_ALL=C sort | grep "^${prefix}" || true)
+
+if [[ ! " ${args[*]} " =~ " --host " ]]; then
+  args+=(--host 0.0.0.0)
+fi
+if [[ ! " ${args[*]} " =~ " --port " ]]; then
+  args+=(--port 8080)
+fi
+
+echo "Starting vLLM ${VLLM_IMAGE_TAG:-unknown} on port 8080"
+exec standard-supervisor vllm serve "${model}" "${args[@]}"

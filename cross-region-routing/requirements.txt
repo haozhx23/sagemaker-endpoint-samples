@@ -1,0 +1,4 @@
+# Python 3.12+. CreateInferenceRouter and the sagemaker-inference-router-runtime client
+# (InvokeInferenceRouter) first appear in boto3/botocore 1.44.4.
+boto3==1.44.11
+botocore==1.44.11
